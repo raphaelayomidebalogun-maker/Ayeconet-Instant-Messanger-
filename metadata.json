@@ -1,0 +1,6 @@
+{
+  "name": "Ayeconet Instant Messenger",
+  "description": "End-to-end encrypted instant messenger with real-time chats, group conversations, status updates, and call logs powered by Ayeconet Internet Technologies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Discoverable non-PII profile containing user identity display info and EC P-256 public key for end-to-end encryption.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Public display name (1-60 chars)." },
+        "handle": { "type": "string", "description": "Lowercase unique-style handle (2-32 chars)." },
+        "about": { "type": "string", "description": "Short bio/availability line (0-140 chars)." },
+        "avatarUrl": { "type": "string", "description": "Optional profile photo URL." },
+        "publicKey": { "type": "string", "description": "Base64 X.509 EC P-256 public key." },
+        "keyFingerprint": { "type": "string", "description": "Formatted SHA-256 key fingerprint." },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline"] },
+        "discoverable": { "type": "boolean", "description": "Whether user appears in contact discovery." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "handle", "about", "publicKey", "keyFingerprint", "onlineStatus", "discoverable", "lastSeenAt", "createdAt", "updatedAt"]
+    },
+    "PrivateUserProfile": {
+      "title": "PrivateUserProfile",
+      "description": "Owner-only private profile isolating PII (email) and messaging preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "about": { "type": "string" },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "about", "readReceiptsEnabled", "createdAt", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct, self, or group conversation metadata with encrypted last-message preview.",
+      "type": "object",
+      "properties": {
+        "chatType": { "type": "string", "enum": ["direct", "group", "self"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "encVersion": { "type": "string", "enum": ["ECDH-P256-AES256GCM-v1", "GROUP-AES256GCM-v1"] },
+        "lastMessageCiphertext": { "type": "string" },
+        "lastMessageIv": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["text", "image", "system"] },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["chatType", "creatorId", "memberUids", "encVersion", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "KeyEnvelope": {
+      "title": "KeyEnvelope",
+      "description": "Pairwise-ECDH wrapped AES-256 group key envelope for a single recipient.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "recipientUid": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "wrappedKey": { "type": "string" },
+        "iv": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["chatId", "recipientUid", "senderUid", "memberUids", "wrappedKey", "iv", "createdAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message payload; plaintext is never persisted to Firestore.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "encVersion": { "type": "string", "enum": ["ECDH-P256-AES256GCM-v1", "GROUP-AES256GCM-v1"] },
+        "messageType": { "type": "string", "enum": ["text", "image", "system"] },
+        "mediaBase64": { "type": "string" },
+        "mediaIv": { "type": "string" },
+        "replyToId": { "type": "string" },
+        "reactions": { "type": "object" },
+        "readBy": { "type": "array" },
+        "edited": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["chatId", "senderId", "memberUids", "ciphertext", "iv", "encVersion", "messageType", "readBy", "edited", "deleted", "createdAt", "updatedAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "Ephemeral 24-hour status card shared with explicitly permitted contacts.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "caption": { "type": "string" },
+        "bgColorHex": { "type": "string" },
+        "visibleToUids": { "type": "array" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["authorId", "authorName", "caption", "bgColorHex", "visibleToUids", "viewerUids", "createdAt", "updatedAt"]
+    },
+    "CallLog": {
+      "title": "CallLog",
+      "description": "Per-user call history entry for encrypted voice/video calls.",
+      "type": "object",
+      "properties": {
+        "peerUid": { "type": "string" },
+        "peerName": { "type": "string" },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "direction": { "type": "string", "enum": ["outgoing", "incoming", "missed"] },
+        "durationSeconds": { "type": "integer" },
+        "encrypted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["peerUid", "peerName", "callType", "direction", "durationSeconds", "encrypted", "createdAt", "updatedAt"]
+    },
+    "VerifiedContact": {
+      "title": "VerifiedContact",
+      "description": "Locally confirmed safety number fingerprint for a contact.",
+      "type": "object",
+      "properties": {
+        "peerUid": { "type": "string" },
+        "fingerprint": { "type": "string" },
+        "verifiedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["peerUid", "fingerprint", "verifiedAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/public_directory/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public profile and EC P-256 public keys for contact discovery."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUserProfile" },
+      "description": "Owner-only private profile data and settings."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Direct, self, and group conversations."
+    },
+    "/chats/{chatId}/key_envelopes/{recipientUid}": {
+      "schema": { "$ref": "#/entities/KeyEnvelope" },
+      "description": "Per-member wrapped AES-256 group key envelopes."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "End-to-end encrypted chat messages with denormalized memberUids."
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusUpdate" },
+      "description": "24-hour status updates scoped to visibleToUids."
+    },
+    "/users/{userId}/call_logs/{callId}": {
+      "schema": { "$ref": "#/entities/CallLog" },
+      "description": "Private per-user encrypted call logs."
+    },
+    "/users/{userId}/verified_contacts/{peerUid}": {
+      "schema": { "$ref": "#/entities/VerifiedContact" },
+      "description": "Verified E2EE safety numbers per user."
+    }
+  }
+}
